@@ -25,18 +25,16 @@ Then open http://localhost:3000.
 
 The server only checks while it's running, so keep the terminal open.
 
-## Start automatically at login (Windows)
+## Keep it running in the background (Windows)
 
-`start-hidden.vbs` runs the server in the background with no window and logs to `data/server.log`. To start it every time you log in, put a shortcut to it in your Startup folder. Run this in PowerShell from the project folder:
+Run this once from the project folder:
 
 ```powershell
-$ws = New-Object -ComObject WScript.Shell
-$s = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Startup")) "Internship Radar.lnk"))
-$s.TargetPath = "$env:WINDIRSystem32wscript.exe"
-$s.Arguments = '"' + (Resolve-Path .start-hidden.vbs) + '"'
-$s.Save()
+powershell -ExecutionPolicy Bypass -File .start.ps1
 ```
 
-- Stop it: `powershell -ExecutionPolicy Bypass -File .stop.ps1`
-- Start it again without logging out: double-click `start-hidden.vbs`
-- Turn off auto-start: delete "Internship Radar" from the Startup folder (Win+R, then `shell:startup`)
+It creates a scheduled task called "Internship Radar" for your user account. The task starts the server, with no window, at login. It also checks every 10 minutes and restarts the server if it has stopped, for example after the laptop wakes from sleep. It runs on battery too. Output goes to `data/server.log`.
+
+- Stop it (and keep it stopped): `powershell -ExecutionPolicy Bypass -File .stop.ps1`
+- Start it again: `powershell -ExecutionPolicy Bypass -File .start.ps1`
+- Remove the task completely: `Unregister-ScheduledTask -TaskName "Internship Radar"`
