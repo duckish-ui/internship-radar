@@ -155,7 +155,13 @@ http.createServer(async (req, res) => {
     if (err) return res.writeHead(404).end("Not found");
     res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" }).end(buf);
   });
+}).on("error", (e) => {
+  if (e.code === "EADDRINUSE") console.error(`Port ${PORT} is busy — Internship Radar is probably already running. Open http://localhost:${PORT}`);
+  else console.error(e);
+  process.exit(1);
 }).listen(PORT, () => {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(path.join(DATA_DIR, "server.pid"), String(process.pid)); // used by stop.ps1
   console.log(`Internship dashboard on http://localhost:${PORT}  (checking every ${POLL_MINUTES} min)`);
   sync();
   setInterval(sync, POLL_MINUTES * 60 * 1000);
